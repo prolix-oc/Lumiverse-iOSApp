@@ -19,6 +19,7 @@ targets:
       - ../native/ios/Sources/NativeBridge.swift
       - ../native/ios/Sources/NativeCache.swift
       - ../native/ios/Sources/NativeSpeech.swift
+      - ../native/ios/Sources/NativeNotificationSound.swift
       - ../native/ios/Sources/IOSNotifications.swift
       - path: ../native/src/mobile-init.js
         buildPhase: resources

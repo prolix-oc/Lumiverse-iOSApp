@@ -28,6 +28,11 @@ struct MediaCacheRegression {
         precondition(scope("alice", [cookie(expires: clock.addingTimeInterval(-1))]) == nil)
         precondition(NativeMediaCacheStore.scope(origin: URL(string: "http://media.example")!, account: "alice", cookies: [cookie()]) == nil)
         precondition(NativeMediaCacheStore.imageKey("/api/v1/images/avatar?size=lg", origin: origin) == base + "?size=lg")
+        precondition(NativeMediaCacheStore.imageKey("/api/v1/images/avatar?size=lg&thumbnail_version=3", origin: origin) == base + "?size=lg&thumbnail_version=3")
+        precondition(NativeMediaCacheStore.imageKey("/api/v1/images/avatar?thumbnail_version=3&size=lg", origin: origin) == base + "?size=lg&thumbnail_version=3")
+        for query in ["size=lg&thumbnail_version=3&thumbnail_version=3", "size=lg&thumbnail_version=no", "thumbnail_version=3", "size=lg&thumbnail_version"] {
+            precondition(NativeMediaCacheStore.imageKey("/api/v1/images/avatar?" + query, origin: origin) == nil)
+        }
         for bad in ["https://other.example/api/v1/images/avatar", "/api/v1/characters/a/avatar?size=lg", "/api/v1/images/avatar?size=lg&size=sm", "/api/v1/images/avatar?codec=h264", "/api/v1/images/avatar#x"] {
             precondition(NativeMediaCacheStore.imageKey(bad, origin: origin) == nil, bad)
         }

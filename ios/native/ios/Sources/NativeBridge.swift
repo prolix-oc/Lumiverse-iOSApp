@@ -7,6 +7,7 @@ import WebKit
 final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
     private weak var webview: WKWebView?
     private let speech = NativeSpeech()
+    private let notificationSound = NativeNotificationSound()
     private var haptics: NativeHaptics?
     private var mediaDelegate: MediaPermissionDelegate?
     private var browserWindows: NativeBrowserWindows?
@@ -31,6 +32,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         loading = webview.observe(\.isLoading, options: [.new]) { [weak self] view, _ in
             if view.isLoading {
                 self?.speech.cancel()
+                self?.notificationSound.stop()
                 self?.deviceMotion?.stop()
                 self?.browserWindows?.closeAll()
             }
@@ -101,6 +103,12 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
         }
         let payload = body["payload"] as? [String: Any] ?? [:]
         switch action {
+        case "notificationSound.play":
+            guard let data = payload["data"] as? String else { replyHandler(nil, "Invalid notification sound."); return }
+            replyHandler(notificationSound.play(data, recording: speech.isRecording), nil)
+        case "notificationSound.stop":
+            notificationSound.stop()
+            replyHandler(true, nil)
         case "motion.start":
             replyHandler(deviceMotion?.start(id: payload["id"] as? String ?? "") ?? ["available": false], nil)
         case "motion.stop":
@@ -171,6 +179,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
                   let language = payload["language"] as? String, language.count <= 80 else {
                 replyHandler(nil, "Invalid speech recognition request."); return
             }
+            notificationSound.stop()
             speech.start(id: id, language: language, webview: webview) { error in
                 replyHandler(error == nil ? ["started": true] : nil, error)
             }

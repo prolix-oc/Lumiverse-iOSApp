@@ -10,7 +10,7 @@ tauri::ios_plugin_binding!(init_plugin_lumiverse_ios);
 
 pub fn init<R: tauri::Runtime>() -> TauriPlugin<R> {
     Builder::new("lumiverse-ios")
-        .js_init_script(include_str!("mobile-init.js"))
+        .js_init_script(concat!(include_str!("mobile-init.js"), "\n", include_str!("legacy-audio.js")))
         .setup(|_app, _api| {
             #[cfg(target_os = "ios")]
             {

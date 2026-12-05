@@ -16,6 +16,7 @@
     version: 1,
     mediaCache: 1,
     deviceMotion: 1,
+    notificationSound: 1,
     request(action, payload = {}) {
       const handler = window.webkit?.messageHandlers?.lumiverseNative;
       if (!handler) return Promise.reject(new Error('Update the Lumiverse iOS app to enable native permissions.'));

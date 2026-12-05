@@ -66,9 +66,10 @@ const fixture = Bun.serve({ hostname: "127.0.0.1", port: 18763, async fetch(requ
     return new Response('{"source":"server"}', { headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="server-export.json"' } });
   }
   if (url.pathname === '/audio-probe.js') return new Response(audioBundle, { headers: { 'Content-Type': 'text/javascript' } });
-  if (url.pathname === '/message-received.mp3') return new Response(audioSmokeFixture(), { headers: { 'Content-Type': 'audio/wav' } });
+  if (url.pathname === '/message-received.mp3' || url.pathname === '/silence.mp3') return new Response(audioSmokeFixture(), { headers: { 'Content-Type': 'audio/wav' } });
   if (url.pathname === '/audio-check' && request.method === 'POST') {
     audioResult = await request.json() as typeof audioResult;
+    console.log('[ios] Audio probe:', JSON.stringify(audioResult));
     return new Response(null, { status: 204 });
   }
   if (url.pathname === "/api/v1/runtime-config") return Response.json({ safeThemeMode: false });

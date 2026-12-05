@@ -35,8 +35,14 @@ final class NativeMediaCacheStore {
               url.path.range(of: "^/api/v1/images/[A-Za-z0-9_-]{1,128}$", options: .regularExpression) != nil,
               let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         let query = parts.queryItems ?? []
-        guard query.isEmpty || (query.count == 1 && query[0].name == "size" && ["sm", "lg"].contains(query[0].value ?? "")) else { return nil }
-        return canonical + url.path + (query.isEmpty ? "" : "?size=\(query[0].value!)")
+        if query.isEmpty { return canonical + url.path }
+        let sizes = query.filter { $0.name == "size" }
+        let versions = query.filter { $0.name == "thumbnail_version" }
+        guard sizes.count == 1, ["sm", "lg"].contains(sizes[0].value ?? ""), versions.count <= 1,
+              query.count == sizes.count + versions.count else { return nil }
+        if let version = versions.first?.value, version.range(of: "^[1-9][0-9]{0,3}$", options: .regularExpression) == nil { return nil }
+        if !versions.isEmpty && versions[0].value == nil { return nil }
+        return canonical + url.path + "?size=\(sizes[0].value!)" + (versions.first?.value.map { "&thumbnail_version=\($0)" } ?? "")
     }
 
     /// Bind bytes to HttpOnly session cookies as well as server and account. A caller cannot

@@ -15,6 +15,7 @@ final class NativeSpeech {
     private var transcript = ""
     private var stopping = false
     private var ownsAudioSession = false
+    var isRecording: Bool { ownsAudioSession }
     private var hasAudioTap = false
     private var stopTimeout: DispatchWorkItem?
     private var observers: [NSObjectProtocol] = []
