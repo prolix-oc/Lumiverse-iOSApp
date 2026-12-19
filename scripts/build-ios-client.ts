@@ -97,7 +97,8 @@ const plist = Bun.spawn(["plutil", "-convert", "json", "-o", "-", join(project, 
   { env, stdout: "pipe", stderr: "inherit" });
 const properties = JSON.parse(await new Response(plist.stdout).text()) as Record<string, unknown>;
 if (await plist.exited !== 0) throw new Error("Could not read the iOS Info.plist.");
-const bundleId = (Bun.YAML.parse(spec) as any).settingGroups.app.base.PRODUCT_BUNDLE_IDENTIFIER;
+const { PRODUCT_BUNDLE_IDENTIFIER: bundleId, PRODUCT_NAME: productName } =
+  (Bun.YAML.parse(spec) as any).settingGroups.app.base;
 properties.LumiverseWidgetAppGroup = `group.${bundleId}.widgets`;
 properties.LumiverseActivityAppGroup = `group.${bundleId}.activities`;
 properties.CFBundleURLTypes = [{ CFBundleURLName: "Lumiverse", CFBundleURLSchemes: ["lumiverse"] }];
@@ -175,8 +176,8 @@ function find(path: string, suffix: string): string[] {
 const out = join(root, "dist/ios"); mkdirSync(out, { recursive: true });
 let artifact: string;
 if (simulator) {
-  const app = find(join(derived, "Build/Products"), ".app").find(path => path.includes("iphonesimulator"));
-  if (!app) throw new Error("Xcode did not produce an iOS simulator application.");
+  const app = join(derived, "Build/Products", `${configuration}-iphonesimulator`, `${productName}.app`);
+  if (!existsSync(app)) throw new Error(`Xcode did not produce the iOS simulator application at ${app}`);
   artifact = join(out, `Lumiverse-simulator${artifactSuffix}.app`);
   rmSync(artifact, { recursive: true, force: true });
   cpSync(app, artifact, { recursive: true });
