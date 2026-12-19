@@ -52,7 +52,7 @@ to Lumiverse. This requires rebuilding the iOS app.
 
 ## Setup and build
 
-Use Bun 1.4.2, Node.js, Rust/rustup, Xcode, and XcodeGen on macOS. Install Rust
+Use Bun 1.5.0, Node.js, Rust/rustup, Xcode, and XcodeGen on macOS. Install Rust
 targets `aarch64-apple-ios` and `aarch64-apple-ios-sim` with rustup.
 
 ```sh
